@@ -1,0 +1,25 @@
+# iCESugar v1.5 + MuseLab PMOD-VGA (v1.0 or v1.1) in PMOD2 + PMOD3. Bit 3 = MSB.
+set_io clk12     35
+set_io -pullup yes uart_rx 4
+set_io uart_tx   6
+set_io vga_r[0]  45
+set_io vga_r[1]  43
+set_io vga_r[2]  38
+set_io vga_r[3]  36
+set_io vga_b[0]  46
+set_io vga_b[1]  44
+set_io vga_b[2]  42
+set_io vga_b[3]  37
+set_io vga_g[0]  32
+set_io vga_g[1]  28
+set_io vga_g[2]  26
+set_io vga_g[3]  23
+set_io vga_hs    34
+set_io vga_vs    31
+set_io led_r     40
+set_io led_g     41
+# DIP switches 1-4, through the jumper caps on PMOD4
+set_io -pullup yes sw_n[0] 18
+set_io -pullup yes sw_n[1] 19
+set_io -pullup yes sw_n[2] 20
+set_io -pullup yes sw_n[3] 21
