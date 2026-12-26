@@ -1,0 +1,47 @@
+#!/bin/zsh
+# Mirror a Mac Terminal session on the iCESugar VGA terminal.
+#
+#   vgamirror                    start a mirrored shell; type "exit" to stop
+#   vgamirror htop               mirror one program
+#   vgamirror -d /dev/cu.usbmodem1234   choose the serial port
+#   vgamirror -b 921600          match DIP switches 1 and 2 (default 115200)
+#
+# The display is 80 x 60, so this window is set to that size as well.
+
+baud=115200 dev=
+while getopts "b:d:h" o; do
+  case $o in
+    b) baud=$OPTARG ;;
+    d) dev=$OPTARG ;;
+    *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+if [[ -n $VGAMIRROR ]]; then print -u2 "Already mirroring in this window."; exit 1; fi
+if [[ -z $dev ]]; then
+  found=(/dev/cu.usbmodem*(N))
+  if (( $#found != 1 )); then
+    print -u2 "Found $#found usbmodem ports. Choose one with -d:"; print -u2 -l -- $found; exit 1
+  fi
+  dev=$found[1]
+fi
+
+exec 3<>$dev || exit 1                      # keep the port open so its settings stick
+if ! stty $baud raw -echo <&3; then print -u2 "Could not set $dev to $baud baud."; exit 1; fi
+
+old=($(stty size))
+printf '\e[8;60;80t'; sleep 0.3             # ask the Mac window to become 80 x 60
+now=($(stty size))
+if [[ "$now" != "60 80" ]]; then
+  print "This window is $now[2] x $now[1], not 80 x 60, so it may look wrong here. The VGA screen will be fine."
+  print "A smaller font (Cmd -) usually gives enough room."
+fi
+stty rows 60 cols 80
+
+printf '\ec\e[20l' >&3                      # reset the display; plain line feeds, as programs expect
+VGAMIRROR=1 script -q -t 0 $dev ${@:-${SHELL:-/bin/zsh}}
+printf '\ec\e[20h' >&3                      # back to "line feed starts a new line"
+
+stty rows $old[1] cols $old[2]
+printf '\e[8;%d;%dt' $old
