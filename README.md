@@ -12,6 +12,7 @@ Can be driven by my vgamirror script in /tools/ or can just be piped serial data
 at the default 9600 baud rate (see DIP settings) and display it e.g.
 echo "hello" > /dev/cu.usbmodemXXXX (XXXX is whatever the board shows up as)
 
+<img src="demo.jpg" alt="demo img" width="600">
 
 ## Hook-up
 
